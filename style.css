@@ -1,0 +1,39 @@
+  /* Reset body so full-screen video covers the viewport */
+        html,body { height:100%; margin:0; }
+        body { background: #000; font-family: system-ui; text-align: center; }
+
+    /* Fullscreen visible background video */
+    #bgVideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+    /* Detection-only video (camera) - keep hidden so camera visuals are not shown */
+    #video { display: none; }
+
+        /* Canvas overlay for detections (above video) */
+        #overlay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+        /* Animation element that appears when remote is detected. We'll toggle the .on class to change z-index */
+        #remoteAnim {
+            position: fixed; inset: 0; display:flex; align-items:center; justify-content:center;
+            pointer-events: none; z-index: 1; opacity: 0; transition: opacity 260ms ease, transform 260ms ease;
+            transform: scale(0.96);
+        }
+        #remoteAnim.on { z-index: 10000; opacity: 1; transform: scale(1); }
+
+        .animBox {
+            background: rgba(255,255,255,0.06); border-radius: 20px; padding: 30px 40px; color: #fff;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 8px rgba(0,0,0,0.04) inset;
+            display:flex; gap:16px; align-items:center;
+            backdrop-filter: blur(6px);
+        }
+        .animPulse { width:48px; height:48px; border-radius:50%; background: linear-gradient(90deg,#00ffd6,#0066ff);
+                    box-shadow: 0 8px 30px rgba(0,102,255,0.25); animation: pulse 1s ease-in-out infinite; }
+        @keyframes pulse { 0% { transform: scale(0.95); opacity:0.9 } 50% { transform: scale(1.08); opacity:1 } 100% { transform: scale(0.95); opacity:0.9 } }
+
+    /* Small UI floating controls (only keep camera button visible; hide detection text as requested) */
+    .uiWrap { position: fixed; left: 18px; top: 18px; z-index: 1001; color: #fff; text-align:left; }
+    .uiWrap h2, .uiWrap p, .uiWrap .count, .uiWrap .msg, .uiWrap .status { display: none; }
+    .remote { color: #ffb86b; font-weight: bold; }
+
+        /* Loading screen */
+        #loading { position: fixed; inset: 0; background: #000; color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index:10002 }
+        .spin { width: 60px; height: 60px; border: 6px solid #333; border-top: 6px solid #00ff9d; border-radius: 50%; animation: spin 0.9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Remote and person detection with camera">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="RemoteDetect">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo (1).png">
+    <title>PWA Test</title>
+    <style>
+        body { font-family: system-ui; max-width: 600px; margin: 40px auto; padding: 20px; }
+        button { padding: 10px 20px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div style="text-align: center;">
+        <img src="logo (1).png" alt="App Logo" style="max-width: 150px; margin: 20px auto;">
+    </div>
+    <h1>PWA Installation Test</h1>
+    <p>This is a test page to verify PWA installation.</p>
+    <button id="installBtn" style="display: none;">Install App</button>
+    <p id="status" style="color: #666; font-size: 14px;">Checking service worker status...</p>
+
+    <script>
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent Chrome from automatically showing the prompt
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            // Show the install button
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) {
+                return;
+            }
+            // Show the install prompt
+            deferredPrompt.prompt();
+            // Wait for the user to respond to the prompt
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to the install prompt: ${outcome}`);
+            // Clear the deferredPrompt variable
+            deferredPrompt = null;
+            // Hide the install button
+            installBtn.style.display = 'none';
+        });
+
+        // Check if running as installed PWA
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            document.body.innerHTML += '<p>App is running in standalone mode!</p>';
+        }
+
+        // Register service worker
+        const statusEl = document.getElementById('status');
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js', {
+                        scope: '/'
+                    });
+                    console.log('ServiceWorker registration successful with scope:', registration.scope);
+                    statusEl.textContent = '✓ Service worker registered successfully!';
+                    statusEl.style.color = 'green';
+                } catch (error) {
+                    console.error('ServiceWorker registration failed:', error);
+                    statusEl.textContent = '✗ Service worker registration failed: ' + error.message;
+                    statusEl.style.color = 'red';
+                }
+            });
+        } else {
+            statusEl.textContent = '✗ Service workers not supported in this browser';
+            statusEl.style.color = 'red';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Remote and person detection with camera">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="RemoteDetect">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Edu Bot AI | Eye</title>
+    <link rel="icon" href="logo (1).png" type="image/logo">
+    <link href="bootstrap.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loading">
+    <div class="spin"></div>
+    <p>Eye is Loading...</p>
+</div>
+
+<!-- Video container with background and front camera -->
+<div class="video-container">
+    <video id="bgVideo" autoplay muted loop playsinline></video>
+    <video id="video" autoplay muted playsinline></video>
+</div>
+<canvas id="overlay"></canvas>
+
+<!-- Remote-detected animation overlay (z-index toggled when remote seen) -->
+<div id="remoteAnim" aria-hidden="true">
+    <div class="animBox">
+        <div class="animPulse" aria-hidden="true"></div>
+        <div>
+            <div style="font-weight:800; font-size:1.1rem">REMOTE DETECTED</div>
+            <div style="opacity:0.85; font-size:0.9rem">Toggle / animation triggered</div>
+        </div>
+    </div>
+</div>
+
+<!-- Small floating UI to show counts & status -->
+    <div class="uiWrap">
+    <h2 style="margin:0; font-size:1.1rem">Remote Toggle</h2>
+    <p style="margin:0; opacity:0.8; font-size:0.85rem">1 = single.mp3 | 2+ = plus.mp3</p>
+    <p style="margin:6px 0 0 0">Show <b class="remote">REMOTE</b> to toggle</p>
+    <div class="count">?</div>
+    <div class="msg">Point the camera or wait for video</div>
+    <div class="status">Detection: <span id="statVal">ON</span></div>
+    <div style="font-size:0.75rem; margin-top:6px; opacity:0.7"></div>
+    <div style="margin-top:8px">
+        <button id="useCamBtn" style="display:none; padding:8px 12px; border-radius:8px; border:none; background:#0066ff; color:#fff; cursor:pointer">Use Camera</button>
+    </div>
+</div>
+
+<audio id="single" src="single.mp3" preload="auto"></audio>
+<audio id="plus" src="plus.mp3" preload="auto"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
+
+<!-- Register service worker for PWA -->
+<script>
+    // Defer registration until after the page has loaded
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async () => {
+            try {
+                const registration = await navigator.serviceWorker.register('/sw.js', {
+                    scope: '/'
+                });
+                console.log('ServiceWorker registration successful with scope:', registration.scope);
+                
+                // Listen for the beforeinstallprompt event
+                let deferredPrompt;
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    // Prevent Chrome 67 and earlier from automatically showing the prompt
+                    e.preventDefault();
+                    // Stash the event so it can be triggered later
+                    deferredPrompt = e;
+                    console.log('Install prompt ready');
+                });
+
+                // Optional: Show install status
+                if (window.matchMedia('(display-mode: standalone)').matches) {
+                    console.log('App is installed and running in standalone mode');
+                }
+            } catch (error) {
+                console.error('ServiceWorker registration failed:', error);
+            }
+        });
+    }
+</script>
+<script src="script.js"></script>
+<script src="bootstrap.js"></script>
+</body>
+</html>
